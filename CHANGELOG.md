@@ -353,7 +353,7 @@ test, lint and release tooling, the same update system, and the same look.
 - Numerous lint cleanups (no-empty, unused vars) and minor robustness improvements around try/catch.
 - Stability improvements around shutdown, notifications, and window initialization.
 
-## [1.1.0] - 2025-08-16 — Initial release
+## [1.1.0] - 2025-08-16 - Initial release
 
 ### Added
 
