@@ -6,6 +6,19 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.0.2-beta.5] - 2026-12-12
+
+### Changed
+
+- Electron and the other packages the app is built on are updated.
+
+### Security
+
+- The connection that browsers and other screens use to show your timers
+  over the network now limits how much a sender can make it hold in memory,
+  and uses the patched version of its WebSocket library. Nothing changes for
+  you.
+
 ## [2.0.2-beta.4] - 2026-12-03
 
 ### Changed
@@ -391,7 +404,8 @@ test, lint and release tooling, the same update system, and the same look.
 - Data storage:
   - SQLite-backed persistence layer and DB module foundation.
 
-[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.4...HEAD
+[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.5...HEAD
+[2.0.2-beta.5]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.4...v2.0.2-beta.5
 [2.0.2-beta.4]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.3...v2.0.2-beta.4
 [2.0.2-beta.3]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.2...v2.0.2-beta.3
 [2.0.2-beta.2]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.1...v2.0.2-beta.2
