@@ -13,9 +13,10 @@ const path = require('node:path');
 const { TempDir } = require('./helpers/data-helpers');
 const { loadWithMocks } = require('../test-support/load-with-mocks');
 
-// picocolors decides once, when first loaded, whether to colour; under the test
-// runner stdout is not a TTY and it would not. Force it on so the checks that no
-// colour codes reach the file are meaningful (this file's process only).
+// Whether the console tags are coloured is decided when the Logger loads; under
+// the test runner stdout is not a TTY and they would not be. Force it on so the
+// checks that no colour codes reach the file are meaningful (this file's process
+// only).
 process.env.FORCE_COLOR = '1';
 
 const LOGGER_PATH = path.join(__dirname, '..', 'dist', 'Modules', 'Logger', 'index.js');
