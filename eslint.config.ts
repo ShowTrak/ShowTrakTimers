@@ -2,7 +2,6 @@
 // a devDependency for that reason); tsconfig.tooling.json type-checks it.
 import js from '@eslint/js';
 import globals from 'globals';
-import markdown from '@eslint/markdown';
 import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
@@ -109,10 +108,6 @@ export default defineConfig([
         },
       ],
     },
-  },
-  {
-    files: ['**/*.md'],
-    extends: [markdown.configs.recommended],
   },
   {
     // eslint 10 added `no-useless-assignment` to js.configs.recommended. The
