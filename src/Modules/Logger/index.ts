@@ -3,20 +3,12 @@
 // with coloured console tags, and a plain copy batched asynchronously into
 // ShowTrakTimers-YYYY-MM-DD.log in the app's logs folder (rolling over at
 // midnight). LOG_LEVEL, LOG_TO_CONSOLE and LOG_TO_FILE are read when this loads.
-import { CreateAppLogging } from '@showtrak/protocol/runtime';
+import { CreateAppLogging, IsSquirrelStartupRun } from '@showtrak/protocol/runtime';
 import { Manager as AppDataManager } from '../AppData';
-
-// A Squirrel install or update run leaves no log file behind.
-let IsInInstallation = false;
-try {
-  IsInInstallation =
-    require('electron-squirrel-startup') as typeof import('electron-squirrel-startup');
-} catch {
-  IsInInstallation = false;
-}
 
 export const { CreateLogger, configure, flushLogWrites } = CreateAppLogging({
   AppName: 'ShowTrakTimers',
   LogDirectory: AppDataManager.GetLogsDirectory(),
-  SkipFileWrites: IsInInstallation,
+  // A Squirrel install, update or uninstall run on Windows leaves no log file.
+  SkipFileWrites: IsSquirrelStartupRun(),
 });

@@ -464,7 +464,6 @@ test('App:GetDependencies lists runtime dependencies, sorted, without internals'
     JSON.stringify({
       dependencies: {
         sqlite3: '^6.0.1',
-        'electron-squirrel-startup': '^1.0.1',
         express: '^5.3.0',
         '@showtrak/protocol': 'file:./shared',
       },

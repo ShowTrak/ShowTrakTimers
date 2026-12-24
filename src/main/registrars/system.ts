@@ -68,7 +68,7 @@ export function register(Deps: SystemDeps): void {
       const Package = JSON.parse(fs.readFileSync(PackagePath, 'utf8')) as {
         dependencies?: Record<string, string>;
       };
-      const Hidden = new Set(['electron-squirrel-startup', '@showtrak/protocol']);
+      const Hidden = new Set(['@showtrak/protocol']);
       const Dependencies = Object.entries(Package.dependencies || {})
         .filter(([Name]) => !Hidden.has(Name))
         .map(([name, version]) => ({ name, version }))

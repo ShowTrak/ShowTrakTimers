@@ -99,7 +99,6 @@
   },
   "dependencies": {
     "@showtrak/protocol": "file:./shared",
-    "electron-squirrel-startup": "^1.0.1",
     "electron-updater": "^6.8.11",
     "express": "^5.3.0",
     "node-osc": "^11.7.2",
