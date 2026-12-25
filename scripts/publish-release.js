@@ -72,7 +72,6 @@ function parseArgs(argv) {
     yes: false,
     watch: true,
     allowDirty: false,
-    republish: false,
   };
 
   for (const arg of argv) {
@@ -80,7 +79,6 @@ function parseArgs(argv) {
     else if (arg === '--yes' || arg === '-y') options.yes = true;
     else if (arg === '--no-watch') options.watch = false;
     else if (arg === '--allow-dirty') options.allowDirty = true;
-    else if (arg === '--republish') options.republish = true;
     else if (arg.startsWith('--variant=')) options.variant = arg.slice('--variant='.length);
     else
       fail(
@@ -284,10 +282,11 @@ async function main() {
   const ciState = readCiState(repo, run('git', ['rev-parse', 'HEAD']));
 
   const existing = readReleaseState(repo, tag);
-  if (existing && !existing.isDraft && !options.republish) {
+  if (existing && !existing.isDraft) {
+    // The Build workflow refuses it too: a published release is never rebuilt.
     fail(
       `${tag} is already published.`,
-      `Bump the version first (npm version <x.y.z> && git push), or pass --republish to rebuild ${tag} in place.`
+      'A published release is never rebuilt. Bump the version first (npm version <x.y.z> && git push).'
     );
   }
 
