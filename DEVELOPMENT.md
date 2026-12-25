@@ -258,13 +258,22 @@ Show files (`.showtraktimers`) live wherever you save them.
 ## Build and Release Workflow
 
 - `.github/workflows/ci.yml`: lint, format check and typecheck, then the test
-  suite on Ubuntu, macOS and Windows, on every push and pull request.
+  suite on Ubuntu, macOS and Windows, on every push and pull request
+  (Dependabot's branches are tested by their pull request only).
 - `.github/workflows/build-and-draft-release.yml`: waits for a green CI run on
-  the commit, then builds on Ubuntu, macOS and Windows (macOS unsigned, signed,
-  or signed + notarized), uploads the artifacts, generates `latest-mac.yml`, and
-  drafts or publishes the GitHub release. A version with a pre-release part
-  (`2.1.0-beta.1`) is published as a GitHub pre-release, offered only to the
-  Beta channel.
+  the commit (a CI run that fails has its failed jobs run once more before the
+  release is refused), then builds on Ubuntu, macOS and Windows (macOS unsigned,
+  signed, or signed + notarized), uploads the artifacts, generates
+  `latest-mac.yml`, and drafts or publishes the GitHub release. A version with
+  a pre-release part (`2.1.0-beta.1`) is published as a GitHub pre-release,
+  offered only to the Beta channel. A version that is already published, or
+  whose tag is on another commit, is refused before anything is built; to
+  rebuild a published version from the commit it was released from (to replace
+  a damaged file, say), tick `republish`. The ARM64 Linux packages (Raspberry
+  Pi) are built in an Ubuntu 22.04 container, so they run on Raspberry Pi OS 12.
+- `.github/workflows/rerun-unstarted.yml`: when the only jobs of a CI or Build
+  run that did not pass never got a runner (GitHub's macOS runners are
+  sometimes full), re-runs them, once.
 
 `npm run publish` checks the branch is pushed and CI has passed, dispatches the
 Build workflow and waits for the release (`-- --draft` to stop at a draft).
