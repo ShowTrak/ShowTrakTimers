@@ -299,13 +299,13 @@ test('the Node version agrees between .nvmrc, engines and CI', () => {
   const Nvmrc = readText('.nvmrc').trim();
   assert.match(Nvmrc, /^\d+$/);
   assert.equal(Package.engines.node, `>=${Nvmrc}.0.0`);
-  for (const Workflow of ['ci.yml', 'build-and-draft-release.yml']) {
-    const Versions = [
-      ...readText('.github', 'workflows', Workflow).matchAll(/node-version:\s*(\S+)/g),
-    ].map((M) => M[1]);
-    assert.ok(Versions.length > 0, Workflow);
-    for (const Version of Versions) assert.equal(Version, Nvmrc, Workflow);
-  }
+  // The build has no version of its own to agree with: the release pipeline
+  // reads .nvmrc itself.
+  const Versions = [
+    ...readText('.github', 'workflows', 'ci.yml').matchAll(/node-version:\s*(\S+)/g),
+  ].map((M) => M[1]);
+  assert.ok(Versions.length > 0, 'ci.yml');
+  for (const Version of Versions) assert.equal(Version, Nvmrc, 'ci.yml');
 });
 
 /**
