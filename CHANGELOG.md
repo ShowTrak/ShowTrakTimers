@@ -6,6 +6,14 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.0.2-beta.7] - 2026-12-25
+
+### Changed
+
+- The installed app is about 6 MB smaller: files it never used are no longer
+  packed with it.
+- The app is built on fewer packages. Nothing changes for you.
+
 ### Fixed
 
 - On Windows, when another show file could not be upgraded, the show you had
@@ -416,7 +424,8 @@ test, lint and release tooling, the same update system, and the same look.
 - Data storage:
   - SQLite-backed persistence layer and DB module foundation.
 
-[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.6...HEAD
+[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.7...HEAD
+[2.0.2-beta.7]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.6...v2.0.2-beta.7
 [2.0.2-beta.6]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.5...v2.0.2-beta.6
 [2.0.2-beta.5]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.4...v2.0.2-beta.5
 [2.0.2-beta.4]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.3...v2.0.2-beta.4
