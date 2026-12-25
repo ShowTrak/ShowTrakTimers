@@ -60,8 +60,24 @@ const RELEASE_JOBS = jobs(RELEASE);
 
 // --- ci.yml -----------------------------------------------------------------------
 
-test('CI runs on every push and pull request', () => {
-  assert.match(CI, /^on:\n {2}push:\n {2}pull_request:/m);
+test('CI runs on every push and pull request, and once (not twice) for Dependabot', () => {
+  // A Dependabot branch is tested by its pull request. Its pushes are left
+  // out, or every Dependabot commit runs the whole matrix twice.
+  assert.match(
+    CI,
+    /^on:\n {2}push:\n(?: {4}#[^\n]*\n)* {4}branches-ignore: \['dependabot\/\*\*'\]\n {2}pull_request:\n/m
+  );
+});
+
+test('main and the beta lines keep a CI run for every commit', () => {
+  // The release gate waits for the run of one exact commit, so the next push
+  // must not cancel it. Every other branch keeps only its newest run.
+  const Concurrency =
+    /^concurrency:\n(?: {2}#[^\n]*\n)* {2}group: ([^\n]+)\n {2}cancel-in-progress: true$/m.exec(CI);
+  assert.ok(Concurrency, 'no concurrency group');
+  assert.match(Concurrency[1], /github\.ref == 'refs\/heads\/main'/);
+  assert.match(Concurrency[1], /startsWith\(github\.ref, 'refs\/heads\/beta\/'\)/);
+  assert.match(Concurrency[1], /&& github\.sha \|\| 'head'/);
 });
 
 test('CI lints, checks formatting and typechecks with the package scripts', () => {
@@ -120,18 +136,25 @@ test('Windows test runners keep LF line endings, set before the checkout', () =>
 
 // --- build-and-draft-release.yml: gating -------------------------------------------
 
-test('the release workflow has a CI gate and every other job waits for it', () => {
-  assert.ok(RELEASE_JOBS.has('ci-gate'), 'no ci-gate job');
-  const Reaches = (Name, Seen = new Set()) => {
-    if (Name === 'ci-gate') return true;
+test('the release workflow has a CI gate and a preflight, and every other job waits for both', () => {
+  const Checks = ['ci-gate', 'preflight'];
+  const Reaches = (Target, Name, Seen = new Set()) => {
+    if (Name === Target) return true;
     if (Seen.has(Name)) return false;
     Seen.add(Name);
-    return needs(RELEASE_JOBS.get(Name) || '').some((Dep) => Reaches(Dep, Seen));
+    return needs(RELEASE_JOBS.get(Name) || '').some((Dep) => Reaches(Target, Dep, Seen));
   };
-  for (const Name of RELEASE_JOBS.keys()) {
-    if (Name !== 'ci-gate') assert.ok(Reaches(Name), `${Name} does not wait for ci-gate`);
+  for (const Check of Checks) {
+    assert.ok(RELEASE_JOBS.has(Check), `no ${Check} job`);
+    // The two checks run side by side and wait for nothing.
+    assert.deepEqual(needs(RELEASE_JOBS.get(Check)), [], Check);
+    for (const Name of RELEASE_JOBS.keys()) {
+      if (!Checks.includes(Name)) {
+        assert.ok(Reaches(Check, Name), `${Name} does not wait for ${Check}`);
+      }
+    }
   }
-  assert.deepEqual(needs(RELEASE_JOBS.get('release-meta')), ['ci-gate']);
+  assert.deepEqual(needs(RELEASE_JOBS.get('release-meta')), Checks);
 });
 
 test('the CI gate waits for a successful run of ci.yml on this exact commit', () => {
@@ -142,6 +165,88 @@ test('the CI gate waits for a successful run of ci.yml on this exact commit', ()
   assert.match(Gate, /SHA: \$\{\{ github\.sha \}\}/);
   assert.match(Gate, /\.conclusion == "success"/);
   assert.match(Gate, /exit 1/);
+});
+
+test('the CI gate gives a failed CI run one more try before it refuses the release', () => {
+  const Gate = RELEASE_JOBS.get('ci-gate');
+  // Only the failed jobs, in the same run, so it is that run that turns green.
+  assert.match(Gate, /gh run rerun "\$first_try" --failed --repo "\$GITHUB_REPOSITORY"/);
+  // Once: a run that is past its first attempt is not started again.
+  assert.match(Gate, /select\(\.run_attempt == 1\)/);
+  assert.match(Gate, /if \[ -z "\$retried" \] && \[ -n "\$first_try" \]; then/);
+  // Re-running a run is a write, and the workflow only grants contents.
+  assert.match(Gate, /^ {4}permissions:\n(?: {6}#[^\n]*\n)* {6}actions: write$/m);
+  // It has to outlast a CI run that fails and runs again.
+  const Minutes = Number(/^ {4}timeout-minutes: (\d+)$/m.exec(Gate)[1]);
+  const Deadline = Number(/deadline=\$\(\(SECONDS \+ (\d+) \* 60\)\)/.exec(Gate)[1]);
+  assert.ok(
+    Deadline < Minutes,
+    'the script must give up, with its message, before the job is killed'
+  );
+});
+
+test('a run whose failed jobs never got a runner is started again', () => {
+  // .github/workflows/rerun-unstarted.yml names the workflows it watches.
+  const Rerun = readText('.github', 'workflows', 'rerun-unstarted.yml');
+  const Watched =
+    /^ {2}workflow_run:\n {4}workflows: \[([^\]]+)\]\n {4}types: \[completed\]$/m.exec(Rerun);
+  assert.ok(Watched, 'rerun-unstarted.yml does not run when a workflow completes');
+  const Names = [CI, RELEASE].map((Workflow) => /^name: (.+)$/m.exec(Workflow)[1]);
+  assert.deepEqual(
+    Watched[1].split(',').map((S) => S.trim()),
+    Names
+  );
+  assert.match(Rerun, /^permissions:\n {2}actions: write$/m);
+  // First attempt only, or a run that can never get a runner would loop.
+  assert.match(Rerun, /github\.event\.workflow_run\.run_attempt == 1/);
+  assert.match(Rerun, /gh run rerun "\$RUN_ID" --failed/);
+});
+
+// --- build-and-draft-release.yml: preflight ----------------------------------------
+
+test('a version that is already published is built again only when asked to', () => {
+  assert.match(
+    RELEASE,
+    /^ {6}republish:\n(?: {8}#[^\n]*\n)* {8}description: [^\n]+\n {8}required: false\n {8}default: false\n {8}type: boolean$/m
+  );
+  // Refused before anything is built...
+  const Preflight = RELEASE_JOBS.get('preflight');
+  assert.match(Preflight, /REPUBLISH: \$\{\{ inputs\.republish \}\}/);
+  assert.match(
+    Preflight,
+    /\[ "\$PUBLISHED" = true \] && \[ "\$REPUBLISH" != "true" \]; then\n\s+fail /
+  );
+  // ...and again by the job that would replace the files, in case the version
+  // was published while this run was building.
+  const Release = RELEASE_JOBS.get('release');
+  assert.match(Release, /REPUBLISH: \$\{\{ inputs\.republish \}\}/);
+  assert.match(Release, /\[ "\$REPUBLISH" != "true" \]/);
+});
+
+test('one version is one commit: a tag on another commit stops the release', () => {
+  const Preflight = RELEASE_JOBS.get('preflight');
+  assert.match(Preflight, /commits\/tags\/\$TAG/);
+  assert.match(
+    Preflight,
+    /\[ -n "\$TAG_SHA" \] && \[ "\$TAG_SHA" != "\$GITHUB_SHA" \]; then\n\s+fail /
+  );
+  // A question GitHub did not answer is not a yes.
+  assert.match(Preflight, /if \[ "\$UNKNOWN" = 1 \]; then\n(?:\s+#[^\n]*\n)*\s+exit 1/);
+  assert.match(Preflight, /exit "\$FAILED"/);
+});
+
+test('the preflight only reads, and a build-only run skips its checks', () => {
+  const Preflight = RELEASE_JOBS.get('preflight');
+  assert.match(Preflight, /^ {4}permissions:\n {6}contents: read$/m);
+  assert.match(Preflight, /^ {4}timeout-minutes: \d+$/m);
+  assert.match(Preflight, /Build only: nothing is released[^\n]*\n\s+exit 0/);
+});
+
+test('only one release run per branch at a time, and a waiting one is not cancelled', () => {
+  assert.match(
+    RELEASE,
+    /^concurrency:\n {2}group: release-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: false$/m
+  );
 });
 
 test('the build checks out the shared submodule and builds on every platform', () => {
@@ -166,6 +271,24 @@ test('the build checks out the shared submodule and builds on every platform', (
   assert.ok(Matrix.includes('macos-latest'));
   assert.ok(Matrix.includes('windows-latest'));
   assert.match(Make, /npm run make/);
+});
+
+test('the ARM64 Linux packages are built in an Ubuntu 22.04 container', () => {
+  // The native addon takes its glibc floor from the image it is compiled on,
+  // and Raspberry Pi OS 12 has glibc 2.36: older than the hosted ARM runner's.
+  const Make = RELEASE_JOBS.get('make');
+  assert.match(
+    Make,
+    /^ {8}include:\n(?: {10}#[^\n]*\n)* {10}- os: ubuntu-24\.04-arm\n {12}container: ubuntu:22\.04$/m
+  );
+  assert.match(Make, /^ {4}container: \$\{\{ matrix\.container \}\}$/m);
+  const Steps = steps(Make);
+  const Prepare = Steps.findIndex((S) => /name: Prepare the build container/.test(S));
+  const Checkout = Steps.findIndex((S) => /uses: actions\/checkout@/.test(S));
+  assert.ok(Prepare >= 0, 'no step prepares the container');
+  assert.ok(Prepare < Checkout, 'git has to be installed before the checkout');
+  assert.match(Steps[Prepare], /if: matrix\.container/);
+  assert.match(Steps[Prepare], /apt-get install -y [^\n]*\\\n[^\n]*\bgit\b/);
 });
 
 test('the Linux packages are checked, on each Linux runner, before they are uploaded', () => {
