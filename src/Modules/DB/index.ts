@@ -488,6 +488,14 @@ export function CreateWorkingDatabase(
     return new Promise((resolve) => DrainWaiters.push(resolve));
   }
 
+  // SQLite's companion files. One left behind would be applied to whichever
+  // database next takes the working file's name.
+  function RemoveCompanions(WorkingPath: string): void {
+    for (const Suffix of ['-journal', '-wal', '-shm']) {
+      if (fs.existsSync(WorkingPath + Suffix)) fs.unlinkSync(WorkingPath + Suffix);
+    }
+  }
+
   // Close the working file, let Prepare replace or remove it, then reopen it
   // (re-running the migrations). Queries wait at the gate meanwhile. When the
   // reopened file is unusable, the previous copy is put back.
@@ -509,24 +517,27 @@ export function CreateWorkingDatabase(
       await Drained();
       if (Current) await Current.Close();
       Current = null;
-      for (const Suffix of ['-journal', '-wal', '-shm']) {
-        if (fs.existsSync(WorkingPath + Suffix)) fs.unlinkSync(WorkingPath + Suffix);
-      }
+      RemoveCompanions(WorkingPath);
       const HadFile = fs.existsSync(WorkingPath);
       // Retried like a save: on Windows, antivirus or the indexer can hold the
       // working copy for a moment just after it was closed.
       if (HadFile) await RenameWithRetry(WorkingPath, BackupPath);
+      let Next: Database | null = null;
       try {
         fs.mkdirSync(path.dirname(WorkingPath), { recursive: true });
         Prepare(WorkingPath);
-        const Next = CreateDatabase(WorkingPath);
+        Next = CreateDatabase(WorkingPath);
         await Next.Ready();
         Current = Next;
       } catch (Err) {
         Logger.databaseError(`${Label} failed; restoring the previous working database:`, Err);
         try {
-          if (fs.existsSync(WorkingPath)) fs.unlinkSync(WorkingPath);
-          if (HadFile) fs.renameSync(BackupPath, WorkingPath);
+          // Closed first: Windows does not let an open file be deleted or replaced,
+          // and the show that was open would stay behind in the swap file.
+          if (Next) await Next.Close();
+          RemoveCompanions(WorkingPath);
+          if (HadFile) await RenameWithRetry(BackupPath, WorkingPath);
+          else if (fs.existsSync(WorkingPath)) fs.unlinkSync(WorkingPath);
         } catch (RestoreErr) {
           Logger.databaseError('Failed to restore the working database:', RestoreErr);
         }

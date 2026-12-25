@@ -217,6 +217,30 @@ test('a file that fails validation leaves the working show exactly as it was', a
   assert.equal(Db.HasUnsavedChanges(), true);
 });
 
+test('a file whose upgrade fails is left as it was, and the show that was open is put back', async (t) => {
+  const { Db, Show, WorkingPath } = Setup(t);
+  await AddTimer(Db, 'Keep Me');
+  // Looks like a 1.x Timers file, but its Settings table has no Value column to
+  // carry over, so migration 3 fails once the file has been swapped in and is open.
+  const Broken = Show('broken.sqlite');
+  await RawExec(Broken, [
+    'CREATE TABLE Timers (ID INTEGER PRIMARY KEY, Type TEXT, Name TEXT, Duration INTEGER, Weight INTEGER)',
+    'CREATE TABLE Settings (Key TEXT PRIMARY KEY, Val BLOB)',
+    "INSERT INTO Settings (Key, Val) VALUES ('SYSTEM_PREVENT_DISPLAY_SLEEP', 1)",
+  ]);
+  const BrokenBefore = fs.readFileSync(Broken);
+  const [Err] = await Db.ReplaceWithFile(Broken);
+  assert.match(Err.message, /column/i);
+  assert.deepEqual(await TimerNames(Db), ['Keep Me'], 'the previous show is back');
+  assert.equal(Db.HasUnsavedChanges(), true, 'and still has its unsaved changes');
+  assert.deepEqual(
+    fs.readdirSync(path.dirname(WorkingPath)).filter((F) => F.includes('.bak')),
+    [],
+    'no swap file is left behind'
+  );
+  assert.ok(fs.readFileSync(Broken).equals(BrokenBefore), 'the file is not modified');
+});
+
 test('ResetToEmpty starts an empty show with the full schema', async (t) => {
   const { Db } = Setup(t);
   await AddTimer(Db, 'Gone');

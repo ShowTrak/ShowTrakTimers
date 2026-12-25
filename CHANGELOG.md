@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, when another show file could not be upgraded, the show you had
+  open was not put back. It now stays open, with any changes you had not saved.
+
 ## [2.0.2-beta.6] - 2026-12-19
 
 ### Changed
