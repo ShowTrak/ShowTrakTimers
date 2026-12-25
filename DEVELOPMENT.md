@@ -272,8 +272,12 @@ Show files (`.showtraktimers`) live wherever you save them.
   pre-release, offered only to the Beta channel. A version that is already
   published, or whose tag is on another commit, is refused before anything is
   built. A published release is never rebuilt or changed: to replace one,
-  publish a new version number. The ARM64 Linux packages (Raspberry Pi) are
-  built in an Ubuntu 22.04 container, so they run on Raspberry Pi OS 12.
+  publish a new version number. A pre-release number of 10 or more
+  (`2.1.0-beta.10`) is refused as well: on Windows the shortcuts of anyone on
+  an earlier pre-release of that version would keep starting the old one, so
+  after pre-release 9 comes the next version number (`2.1.1-beta.1`). The ARM64
+  Linux packages (Raspberry Pi) are built in an Ubuntu 22.04 container, so they
+  run on Raspberry Pi OS 12.
 - `.github/workflows/rerun-unstarted.yml`: when the only jobs of a CI or Build
   run that did not pass never got a runner (GitHub's macOS runners are
   sometimes full), re-runs them, once.
