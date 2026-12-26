@@ -446,6 +446,27 @@ test('App:OpenExternal opens the three known links and no URL it is sent', async
   ]);
 });
 
+test('App:OpenGuide opens the user guide, at a heading only when it is one', async () => {
+  await invoke('App:OpenGuide', 'timer-settings');
+  for (const Junk of [
+    '',
+    undefined,
+    null,
+    {},
+    'a b',
+    '../admin',
+    'x?y=1',
+    '-x',
+    'https://evil.example',
+  ]) {
+    await invoke('App:OpenGuide', Junk);
+  }
+  const [First, ...Rest] = stubs.opened;
+  assert.equal(First, 'https://showtrak.co.uk/docs/timers#timer-settings');
+  assert.deepEqual([...new Set(Rest)], ['https://showtrak.co.uk/docs/timers']);
+  assert.equal(Rest.length, 9);
+});
+
 test('App:OpenExternal ignores names inherited from Object.prototype', async () => {
   // "constructor", "__proto__", "toString" would look up Object.prototype
   // members, which are truthy, and hand shell.openExternal a function or an

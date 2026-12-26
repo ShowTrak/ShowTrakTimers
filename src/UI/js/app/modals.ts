@@ -3,26 +3,72 @@
 import { closeAllModals, closeModal, openModal } from './lib/modal';
 import { CancelConfirmation } from './lib/toasts';
 import { buildModalHeader } from '@showtrak/protocol/ui/modal-header';
+import { HELP_HEADINGS, SettingsHelpHeading } from './lib/help-links';
+import { OpenHelp } from './help';
+import { GetActiveSettingsTab } from './settings';
 import { Config } from './state';
 import { Wait } from './utils';
 import type { DependencyView } from '@showtrak/protocol/timers';
 
-// Build the shared header (title + close) for each modal. Runs once at boot:
+// Build the shared header (title, help and close) for each modal. Runs once at boot:
 // the placeholders are static markup.
 export function InitModalHeaders(): void {
-  const Build = (PlaceholderID: string, Title: string, ModalID: string) =>
+  const Build = (
+    PlaceholderID: string,
+    Title: string,
+    ModalID: string,
+    HelpHeading?: () => string
+  ) =>
     $('#' + PlaceholderID)
       .empty()
-      .append(buildModalHeader({ title: Title, onClose: () => closeModal(ModalID) }).$el);
+      .append(
+        buildModalHeader({
+          title: Title,
+          ...(HelpHeading ? { onHelp: () => void OpenHelp(HelpHeading()) } : {}),
+          onClose: () => closeModal(ModalID),
+        }).$el
+      );
   Build('SHORTCUTS_HEADER', 'Keyboard Shortcuts', 'SHOWTRAK_MODAL_SHORTCUTS');
   Build('ABOUT_HEADER', 'About', 'SHOWTRAK_MODAL_ABOUT');
-  Build('APP_UPDATE_HEADER', 'Software Update', 'SHOWTRAK_MODAL_APP_UPDATE');
-  Build('SETTINGS_HEADER', 'Preferences', 'SHOWTRAK_MODAL_SETTINGS');
-  Build('OSC_ROUTE_LIST_HEADER', 'OSC Reference', 'OSC_ROUTE_LIST_MODAL');
-  Build('WEB_DASHBOARD_HEADER', 'Web Dashboard', 'SHOWTRAK_MODAL_WEB_DASHBOARD');
-  Build('SOUND_LIBRARY_HEADER', 'Sound Library', 'SHOWTRAK_MODAL_SOUND_LIBRARY');
-  Build('GROUP_MANAGER_HEADER', 'Groups', 'SHOWTRAK_MODAL_GROUPMANAGER');
-  Build('GROUP_EDITOR_HEADER', 'Edit Group', 'SHOWTRAK_MODAL_GROUP_EDITOR');
+  Build(
+    'APP_UPDATE_HEADER',
+    'Software Update',
+    'SHOWTRAK_MODAL_APP_UPDATE',
+    () => HELP_HEADINGS.AppUpdate
+  );
+  Build('SETTINGS_HEADER', 'Preferences', 'SHOWTRAK_MODAL_SETTINGS', () =>
+    SettingsHelpHeading(GetActiveSettingsTab())
+  );
+  Build(
+    'OSC_ROUTE_LIST_HEADER',
+    'OSC Reference',
+    'OSC_ROUTE_LIST_MODAL',
+    () => HELP_HEADINGS.OscReference
+  );
+  Build(
+    'WEB_DASHBOARD_HEADER',
+    'Web Dashboard',
+    'SHOWTRAK_MODAL_WEB_DASHBOARD',
+    () => HELP_HEADINGS.WebDashboard
+  );
+  Build(
+    'SOUND_LIBRARY_HEADER',
+    'Sound Library',
+    'SHOWTRAK_MODAL_SOUND_LIBRARY',
+    () => HELP_HEADINGS.SoundLibrary
+  );
+  Build(
+    'GROUP_MANAGER_HEADER',
+    'Groups',
+    'SHOWTRAK_MODAL_GROUPMANAGER',
+    () => HELP_HEADINGS.GroupManager
+  );
+  Build(
+    'GROUP_EDITOR_HEADER',
+    'Edit Group',
+    'SHOWTRAK_MODAL_GROUP_EDITOR',
+    () => HELP_HEADINGS.GroupEditor
+  );
 }
 
 // The longest a close is waited for (Bootstrap's fade is about 300 ms).

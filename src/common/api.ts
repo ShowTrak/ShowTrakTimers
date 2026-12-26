@@ -61,6 +61,7 @@ export const INVOKE_CHANNELS = [
   'OSC:GetRoutes',
   'App:OpenLogsFolder',
   'App:OpenExternal',
+  'App:OpenGuide',
   'App:GetDependencies',
   'App:GetLicense',
   'AppUpdate:Check',

@@ -419,6 +419,14 @@ body.is-web #APPLICATION {
   --ctl-r: var(--item-r);
 }
 
+.btn-ghost {
+  background-color: var(--surface-ghost) !important;
+}
+
+.btn-ghost:hover {
+  background-color: var(--surface-ghost-hover) !important;
+}
+
 /* Bootstrap's colour variants, retinted to the app's look: text in the hue
    over a translucent wash of it, deepening on hover. Never a solid fill.
    .btn-success matches the "+ New" button (.script-manager-create-btn).

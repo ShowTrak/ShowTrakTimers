@@ -343,6 +343,11 @@ function BuildSettingsNav(): void {
     });
 }
 
+/** The category that is showing, by its `data-nav-key`. */
+export function GetActiveSettingsTab(): string | null {
+  return ActiveSettingsTab;
+}
+
 // Each open of Preferences starts on the first category.
 function ResetSettingsTab(): void {
   ActiveSettingsTab = $('#SETTINGS_NAV .settings-nav-item').first().attr('data-nav-target') ?? null;

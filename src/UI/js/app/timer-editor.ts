@@ -10,6 +10,8 @@ import {
   ParseDuration,
 } from '../../../common/timers';
 import { buildModalHeader } from '@showtrak/protocol/ui/modal-header';
+import { HELP_HEADINGS } from './lib/help-links';
+import { OpenHelp } from './help';
 import { closeModal, openModal } from './lib/modal';
 import { ConfirmationDialog, Notify } from './lib/toasts';
 import { CloseAllModals } from './modals';
@@ -239,6 +241,7 @@ export function InitTimerEditor(): void {
   const Header = buildModalHeader({
     title: 'Edit Timer',
     titleId: 'TIMER_EDITOR_TITLE',
+    onHelp: () => void OpenHelp(HELP_HEADINGS.TimerEditor),
     onClose: () => closeModal(MODAL_ID),
   });
   SetTitle = Header.setTitle;

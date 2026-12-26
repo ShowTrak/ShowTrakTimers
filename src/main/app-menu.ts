@@ -61,6 +61,7 @@ export function buildMacAppMenuTemplate(Deps: AppMenuDeps): MenuItemConstructorO
     { label: 'Web Dashboard', click: Action('SHOWTRAK_MENU_WEB_DASHBOARD') },
     { label: 'OSC Reference', click: Action('SHOWTRAK_MENU_OSC_REFERENCE') },
     { type: 'separator' },
+    { label: 'User Guide', click: Action('SHOWTRAK_MENU_USER_GUIDE') },
     {
       label: 'Keyboard Shortcuts',
       accelerator: 'CmdOrCtrl+K',

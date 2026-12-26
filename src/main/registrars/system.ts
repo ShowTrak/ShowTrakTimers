@@ -3,7 +3,12 @@ import fs from 'fs';
 import path from 'path';
 import { RPC } from '../rpc';
 import { Config } from '../../Modules/Config';
-import { DISCORD_INVITE_URL, GITHUB_URL, WEBSITE_URL } from '../../Modules/Config/constants';
+import {
+  DISCORD_INVITE_URL,
+  GITHUB_URL,
+  GUIDE_URL,
+  WEBSITE_URL,
+} from '../../Modules/Config/constants';
 import { Manager as AppData } from '../../Modules/AppData';
 import { CreateLogger } from '../../Modules/Logger';
 import type { AppConfigView, ExternalLink } from '@showtrak/protocol/timers';
@@ -15,6 +20,10 @@ const EXTERNAL_LINKS: Readonly<Record<ExternalLink, string>> = {
   website: WEBSITE_URL,
   github: GITHUB_URL,
 };
+
+// A heading's address in the guide, as the renderer names it: lower-case words
+// joined by hyphens, so nothing else can end up in the URL.
+const GUIDE_HEADING = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export interface SystemDeps {
   /** Push the full initial state to the renderer (settings, timers, ...). */
@@ -59,6 +68,12 @@ export function register(Deps: SystemDeps): void {
     const Url = EXTERNAL_LINKS[Name as ExternalLink];
     const { shell } = require('electron') as typeof import('electron');
     await shell.openExternal(Url);
+  });
+
+  RPC.handle('App:OpenGuide', async (_E, Heading) => {
+    const Name = typeof Heading === 'string' && GUIDE_HEADING.test(Heading) ? Heading : '';
+    const { shell } = require('electron') as typeof import('electron');
+    await shell.openExternal(Name ? `${GUIDE_URL}#${Name}` : GUIDE_URL);
   });
 
   RPC.handle('App:GetDependencies', async () => {

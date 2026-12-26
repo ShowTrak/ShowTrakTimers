@@ -113,8 +113,9 @@ function modals() {
 function headerBuilders() {
   const Builders = new Map();
   // modals.ts: Build('SHORTCUTS_HEADER', 'Keyboard Shortcuts', 'SHOWTRAK_MODAL_SHORTCUTS');
+  // and, with a help button, a fourth argument naming its heading.
   for (const M of source('modals.ts').matchAll(
-    /Build\(\s*'([A-Z_]+)',\s*'[^']*',\s*'([A-Z_]+)'\s*\)/g
+    /Build\(\s*'([A-Z_]+)',\s*'[^']*',\s*'([A-Z_]+)'\s*[,)]/g
   )) {
     Builders.set(M[1], M[2]);
   }

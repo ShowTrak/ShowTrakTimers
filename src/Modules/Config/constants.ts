@@ -24,6 +24,7 @@ export const MAIN_WINDOW_READY_TIMEOUT_MS = 5000;
 // Support links shown in the About modal.
 export const DISCORD_INVITE_URL = 'https://discord.gg/DACmwsbSGW';
 export const WEBSITE_URL = 'https://showtrak.co.uk';
+export const GUIDE_URL = `${WEBSITE_URL}/docs/timers`;
 export const GITHUB_URL = 'https://github.com/ShowTrak/ShowTrakTimers';
 
 // The GitHub repository releases (and so updates) come from.

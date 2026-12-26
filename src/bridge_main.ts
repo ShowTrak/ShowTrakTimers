@@ -65,6 +65,7 @@ const INVOKE_CHANNEL_LIST = [
   'OSC:GetRoutes',
   'App:OpenLogsFolder',
   'App:OpenExternal',
+  'App:OpenGuide',
   'App:GetDependencies',
   'App:GetLicense',
   'AppUpdate:Check',
@@ -181,6 +182,7 @@ const API: TimersAPI = {
 
   OpenLogsFolder: () => invoke('App:OpenLogsFolder'),
   OpenExternal: (Link) => invoke('App:OpenExternal', Link),
+  OpenGuide: (Heading) => invoke('App:OpenGuide', Heading),
   GetDependencies: () => invoke('App:GetDependencies'),
   GetLicense: () => invoke('App:GetLicense'),
 

@@ -1,6 +1,8 @@
 // The bottom-bar menu (and the macOS app menu, which sends the same IDs).
 import { openModal, PromptOpen } from './lib/modal';
 import { ConfirmationDialog, Notify } from './lib/toasts';
+import { HELP_HEADINGS } from './lib/help-links';
+import { OpenHelp } from './help';
 import { CloseAllModals, OpenAboutModal } from './modals';
 import { OpenAppUpdateModal } from './wire-app-updates';
 import { OpenOscReference } from './osc-reference';
@@ -73,6 +75,7 @@ const ACTIONS: Record<string, () => unknown> = {
   SHOWTRAK_MENU_WEB_DASHBOARD: () => OpenWebDashboardInfo(),
   SHOWTRAK_MENU_OSC_REFERENCE: () => OpenOscReference(),
   SHOWTRAK_MENU_LOGS_FOLDER: () => window.API.OpenLogsFolder(),
+  SHOWTRAK_MENU_USER_GUIDE: () => OpenHelp(HELP_HEADINGS.Guide),
   SHOWTRAK_MENU_SHORTCUTS: () => ShowShortcutsModal(),
   SHOWTRAK_MENU_CHECK_UPDATES: () => OpenAppUpdateModal(),
   SHOWTRAK_MENU_ABOUT: () => OpenAboutModal(),
@@ -104,6 +107,7 @@ export function InitMenu(): void {
     $('#' + ID).on('click', () => void RunMenuAction(ID));
   }
   $('#EMPTY_SETTINGS_BUTTON').on('click', () => void OpenPreferences());
+  $('#NO_SHOW_HELP').on('click', () => void OpenHelp(HELP_HEADINGS.GettingStarted));
   // The + menu's Manage Groups is the Groups entry under another id.
   $('#MENU_MANAGE_GROUPS').on('click', () => void RunMenuAction('SHOWTRAK_MENU_GROUPS'));
   window.API.OnAppMenuAction((ID) => void RunMenuAction(ID));
