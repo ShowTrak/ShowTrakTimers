@@ -299,14 +299,15 @@ Show files (`.showtraktimers`) live wherever you save them.
   before the release is refused), then builds on Ubuntu, macOS and Windows
   (macOS unsigned, signed, or signed + notarized), uploads the artifacts,
   generates `latest-mac.yml`, and drafts or publishes the GitHub release. A
-  version with a pre-release part (`2.1.0-beta.1`) is published as a GitHub
+  version with a pre-release part (`2.1.0-beta01`) is published as a GitHub
   pre-release, offered only to the Beta channel. A version that is already
   published, or whose tag is on another commit, is refused before anything is
   built. A published release is never rebuilt or changed: to replace one,
-  publish a new version number. A pre-release number of 10 or more
-  (`2.1.0-beta.10`) is refused as well: on Windows the shortcuts of anyone on
-  an earlier pre-release of that version would keep starting the old one, so
-  after pre-release 9 comes the next version number (`2.1.1-beta.1`). The ARM64
+  publish a new version number. Pre-releases are numbered with two digits and
+  no dot (`2.1.0-beta01`, up to `2.1.0-beta99`), and one that does not come
+  after the earlier ones of its version is refused: on Windows the shortcuts
+  would keep starting the old one. A version that began as `beta.1` keeps that
+  spelling, up to `beta.9`. The ARM64
   Linux packages (Raspberry Pi) are built in an Ubuntu 22.04 container, so they
   run on Raspberry Pi OS 12.
 - `.github/workflows/rerun-unstarted.yml`: when the only jobs of a CI or Build
