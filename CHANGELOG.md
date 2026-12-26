@@ -6,6 +6,13 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.0.2-beta.8] - 2026-12-26
+
+### Changed
+
+- Electron and the other packages the app is built on are updated. Nothing
+  changes for you.
+
 ## [2.0.2-beta.7] - 2026-12-25
 
 ### Changed
@@ -424,7 +431,8 @@ test, lint and release tooling, the same update system, and the same look.
 - Data storage:
   - SQLite-backed persistence layer and DB module foundation.
 
-[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.7...HEAD
+[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.8...HEAD
+[2.0.2-beta.8]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.7...v2.0.2-beta.8
 [2.0.2-beta.7]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.6...v2.0.2-beta.7
 [2.0.2-beta.6]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.5...v2.0.2-beta.6
 [2.0.2-beta.5]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.4...v2.0.2-beta.5
