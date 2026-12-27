@@ -256,6 +256,14 @@ markup uses into `src/UI/css/parts/0*.css`. Timers' own styling lives in
 `src/UI/css/parts/10-timers.css` and uses Server's design tokens. Re-run the sync
 after Server's styling changes and review the diff.
 
+Rounded corners are drawn as squircles, and the build does it: write plain
+`border-radius` in the sources, with the radius a round corner would need.
+The copy into `dist/` (`shared/scripts/lib/squircle-css.js`)
+adds `corner-shape: squircle` and makes the radius larger by `--squircle-scale`,
+so corners look as round as before and nested ones still fit. Circles, pills and
+radii up to 3px stay as they are. A shape that must stay round, such as a thin
+bar, says `corner-shape: round` in the same rule.
+
 ## Data and Storage
 
 Application data root:
