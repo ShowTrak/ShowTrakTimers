@@ -1513,10 +1513,10 @@ input[type='number']::-webkit-inner-spin-button {
   opacity: 1;
 }
 
+/* The picture is the app icon, which has its own rounded corners. */
 .SHOWTRAK_MODEL_CORE_LOGO {
   width: 256px;
   height: 256px;
-  border-radius: 1.5rem;
 }
 
 /* About modal inherits the shared .modal-content surface; only its body needs

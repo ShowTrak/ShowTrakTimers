@@ -7,6 +7,17 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import path from 'node:path';
 import fs from 'node:fs';
 
+// shared/scripts/lib/beta-art.js: the icon this build is packaged with, which is
+// another one for a beta.
+interface BetaArtModule {
+  appIcon(
+    root: string,
+    repository: string
+  ): { base: string; ico: string; png: string; url: string };
+}
+const { appIcon } = require('./shared/scripts/lib/beta-art') as BetaArtModule;
+const AppIcon = appIcon(__dirname, 'ShowTrak/ShowTrakTimers');
+
 const appleSignIdentity = process.env.APPLE_SIGN_IDENTITY;
 const appleSigningKeychain = process.env.APPLE_KEYCHAIN_PATH;
 const shouldSignMac = Boolean(appleSignIdentity);
@@ -119,7 +130,7 @@ const config: ForgeConfig = {
     ...(process.platform === 'win32' ? {} : { executableName: 'showtrak-timers' }),
     // Use extensionless base path so Electron Packager can resolve
     // platform-specific icon formats (.icns on macOS, .ico on Windows).
-    icon: './src/images/icon',
+    icon: AppIcon.base,
     // macOS Local Network privacy: the OSC listener and the Web Dashboard serve
     // devices on the local network. This string is what the permission prompt
     // shows if macOS asks.
@@ -194,9 +205,9 @@ const config: ForgeConfig = {
         // rather than installing a second app beside themselves.
         name: 'showtrak_timers',
         // An URL to an ICO file to use as the application icon (displayed in Control Panel > Programs and Features).
-        iconUrl: 'https://tkw.bz/img/ShowTrak.ico',
+        iconUrl: AppIcon.url,
         // The ICO file to use as the icon for the generated Setup.exe
-        setupIcon: './src/images/icon.ico',
+        setupIcon: AppIcon.ico,
       },
     },
     {
@@ -215,6 +226,7 @@ const config: ForgeConfig = {
       config: {
         options: {
           bin: 'showtrak-timers',
+          icon: AppIcon.png,
         },
       },
     },
@@ -224,6 +236,7 @@ const config: ForgeConfig = {
       config: {
         options: {
           bin: 'showtrak-timers',
+          icon: AppIcon.png,
         },
       },
     },

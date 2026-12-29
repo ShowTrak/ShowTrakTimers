@@ -6,6 +6,15 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.0.3-beta02] - 2026-12-29
+
+### Changed
+
+- Beta versions have their own icon, so you can tell them from a full release:
+  as the app's icon, on the loading screen and in the About window.
+- The icon is rounded on every system. The Linux packages now install
+  the app's own icon, where they used to install a general one.
+
 ## [2.0.2-beta.8] - 2026-12-26
 
 ### Changed
@@ -431,7 +440,8 @@ test, lint and release tooling, the same update system, and the same look.
 - Data storage:
   - SQLite-backed persistence layer and DB module foundation.
 
-[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.8...HEAD
+[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.3-beta02...HEAD
+[2.0.3-beta02]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.3-beta01...v2.0.3-beta02
 [2.0.2-beta.8]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.7...v2.0.2-beta.8
 [2.0.2-beta.7]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.6...v2.0.2-beta.7
 [2.0.2-beta.6]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.5...v2.0.2-beta.6

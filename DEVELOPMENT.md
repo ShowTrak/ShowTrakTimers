@@ -326,6 +326,17 @@ Show files (`.showtraktimers`) live wherever you save them.
 Build workflow and waits for the release (`-- --draft` to stop at a draft).
 Bump the version first with `npm version <x.y.z>`.
 
+### App Icon
+
+A version with a pre-release part (`3.39.0-beta01`) is a beta and has its own
+icon. Nothing has to be switched: the files in `src/beta/` take the place of the
+ones of the same name in `src/` when the app is built and packaged
+(`shared/scripts/lib/beta-art.js`). They are the app icon and the pictures on the splash screen and in the About window.
+
+The icons are made from the square artwork with
+`python3 shared/scripts/make-app-icons.py <artwork folder> <folder with the app repositories>`,
+which rounds them and leaves the corners transparent.
+
 ### macOS Signing/Notarization Environment Variables
 
 Used by packaging and CI when signing/notarization is enabled:
