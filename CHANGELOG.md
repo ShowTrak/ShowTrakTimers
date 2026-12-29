@@ -6,6 +6,12 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.0.3-beta04] - 2026-12-29
+
+### Changed
+
+- The icon of a beta version is now in the app's own colour, with a white grid.
+
 ## [2.0.3-beta03] - 2026-12-29
 
 ### Changed
@@ -443,7 +449,8 @@ test, lint and release tooling, the same update system, and the same look.
 - Data storage:
   - SQLite-backed persistence layer and DB module foundation.
 
-[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.3-beta03...HEAD
+[Unreleased]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.3-beta04...HEAD
+[2.0.3-beta04]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.3-beta03...v2.0.3-beta04
 [2.0.3-beta03]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.3-beta01...v2.0.3-beta03
 [2.0.2-beta.8]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.7...v2.0.2-beta.8
 [2.0.2-beta.7]: https://github.com/ShowTrak/ShowTrakTimers/compare/v2.0.2-beta.6...v2.0.2-beta.7
