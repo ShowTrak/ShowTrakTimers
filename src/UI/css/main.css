@@ -1560,7 +1560,6 @@ input[type='number']::-webkit-inner-spin-button {
 /* ---- Software Update modal ---------------------------------------------- */
 .SHOWTRAK_APP_UPDATE_HERO {
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-subtle);
 }
 
 /* Icon area: a tinted circle with a determinate progress ring sitting on its
@@ -1735,7 +1734,6 @@ input[type='number']::-webkit-inner-spin-button {
   max-height: 320px;
   overflow: auto;
   background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.06);
   font-size: var(--fs-lg);
   line-height: 1.55;
   color: var(--text-soft);
@@ -1759,8 +1757,6 @@ input[type='number']::-webkit-inner-spin-button {
   font-weight: 700;
   color: #fff;
   margin: 1rem 0 0.4rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 .SHOWTRAK_APP_UPDATE_CHANGELOG p {
