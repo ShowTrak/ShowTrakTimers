@@ -13,12 +13,21 @@ const Package = require('../package.json');
 
 // --- Wait --------------------------------------------------------------------
 
-test('Wait resolves after (not before) the given delay', async () => {
-  const Start = performance.now();
-  const Result = await Wait(25);
-  assert.equal(Result, undefined);
-  // Timers may round down by a millisecond; never by more.
-  assert.ok(performance.now() - Start >= 24, `waited ${performance.now() - Start} ms`);
+test('Wait resolves after (not before) the given delay', async (t) => {
+  // On a mocked clock: a real timer counts from the start of the event loop's current
+  // round, so on a slow machine it can end more than a millisecond early.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let Done = false;
+  const Waiting = Wait(25).then((Result) => {
+    Done = true;
+    return Result;
+  });
+  t.mock.timers.tick(24);
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(Done, false, 'still waiting after 24 of the 25 ms');
+  t.mock.timers.tick(1);
+  assert.equal(await Waiting, undefined);
 });
 
 // --- Config ------------------------------------------------------------------
