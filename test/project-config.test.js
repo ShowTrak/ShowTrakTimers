@@ -338,11 +338,12 @@ test('every runtime dependency is actually used by the app', () => {
 
 test('the packages the main bundle leaves external are runtime dependencies', () => {
   // build-main.js: externals load from node_modules at runtime, and packaging
-  // drops devDependencies, so a required external must be a dependency.
+  // drops devDependencies, so a required external must be a dependency. Electron
+  // brings electron and original-fs itself.
   const { mainBundleOptions } = require('../scripts/build-main.js');
   const Optional = new Set(['bufferutil', 'utf-8-validate']); // ws's optional speed-ups
   const Required = mainBundleOptions().external.filter(
-    (Name) => !/^electron(\/|$)/.test(Name) && !Optional.has(Name)
+    (Name) => !/^(electron(\/|$)|original-fs$)/.test(Name) && !Optional.has(Name)
   );
   assert.ok(Required.includes('sqlite3'));
   assert.deepEqual(

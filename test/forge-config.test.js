@@ -113,6 +113,24 @@ test('packageAfterExtract trims Chromium locale packs from the extracted Electro
   );
 });
 
+test('packageAfterExtract gives the macOS program an ID of its own', async (t) => {
+  const { packageAfterExtract } = await loadHooks();
+  // A Mach-O program: its header, then the one load command that holds the ID.
+  const Program = Buffer.alloc(56);
+  Program.writeUInt32LE(0xfeedfacf, 0);
+  Program.writeUInt32LE(1, 16);
+  Program.writeUInt32LE(0x1b, 32);
+  Program.writeUInt32LE(24, 36);
+  const File = 'Electron.app/Contents/MacOS/Electron';
+  const Root = makeTree(t, [File]);
+  fs.writeFileSync(path.join(Root, File), Program);
+  t.mock.method(console, 'log', () => {});
+  await packageAfterExtract({}, Root, '45.8.2', 'darwin', 'arm64');
+  const Changed = fs.readFileSync(path.join(Root, File));
+  assert.notDeepEqual(Changed.subarray(40), Program.subarray(40));
+  assert.deepEqual(Changed.subarray(0, 40), Program.subarray(0, 40));
+});
+
 test('packageAfterPrune keeps only the compiled sqlite3 addon from its build folder', async (t) => {
   const { packageAfterPrune } = await loadHooks();
   const Root = makeTree(t, [
