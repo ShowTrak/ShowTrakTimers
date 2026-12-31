@@ -376,13 +376,18 @@ test('each coordinator keeps its own state', async () => {
   await flush(10);
 });
 
-test('a cleanup that hangs is given up on at the deadline, and the app exits anyway', async () => {
+test('a cleanup that hangs is given up on at the deadline, and the app exits anyway', async (t) => {
+  // On a mocked clock: with a real one, a slow machine is past the deadline before the
+  // first check.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const Never = deferred();
   const { Coordinator, calls } = coordinator({ cleanup: () => Never.promise, deadlineMs: 20 });
   Coordinator.HandleWillQuit(closeEvent());
   await flush();
+  t.mock.timers.tick(19);
+  await flush();
   assert.deepEqual(calls.exits, []);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  t.mock.timers.tick(1);
   await flush(10);
   // exit, not quit: a quit would wait on the stuck cleanup all over again.
   assert.deepEqual(calls.exits, [0]);
